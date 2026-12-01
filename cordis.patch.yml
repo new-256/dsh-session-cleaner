@@ -13,6 +13,6 @@
 # 的同 id 行里 — 用户层后应用，按行 id 整体覆盖本行 config。
 - insert:
     - id: session-cleaner
-      name: @luchenglong/dsh-session-cleaner
+      name: "@luchenglong/dsh-session-cleaner"
       config:
         verbose: false

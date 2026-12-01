@@ -2,6 +2,45 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号语义化。
 
+## [1.3.1] - 2026-12-02
+
+> 修复两位外部使用者提交的两个 issue（#1、#2）。两者均可在 **1.3.0 已发布产物** 中复现，
+> 属于影响安装与主题的阻断级缺陷。
+
+### 修复
+
+- **`cordis.patch.yml` 无法解析，npm 安装必败（issue #2）** —— 贡献者 `taitd` 反馈，
+  `dsh plugin --profile web add @luchenglong/dsh-session-cleaner` 报
+  `YAMLException: bad indentation of a mapping entry (16:13)`。
+  **根因**：`name: @luchenglong/dsh-session-cleaner` 中的 `@` 在 YAML 中属于**保留起始字符**
+  （保留给你不得作为普通标量的开头），裸写必须加引号；未加引号时解析器报错，
+  DSH 校验阶段直接拒绝安装。
+  **修复**：改为 `name: "@luchenglong/dsh-session-cleaner"`。
+  该文件自 v1.2.0 引入且始终随 npm 包发布（`package.json` 的 `files` 白名单内），
+  因此**从 1.2.0 起的全部 versions 均受此缺陷影响**，仅 1.3.0 收到正式反馈。
+
+- **深色 / 浅色切换时整页背景恒为白色（issue #1）** —— 贡献者 `Pateo-aoyunwang` 反馈，
+  `/session-cleaner` 主题切换后卡片、表格、按钮变色，但整页背景不变。
+  **根因**：内嵌设计令牌中漏了一个分号 —— `--dsw-static-red-900:#570c0c--dsw-alias-bg-base: ...`，
+  两条相邻声明被拼成一条非法声明，`--dsw-alias-bg-base` 从未被真正声明；
+  而 `body{background:var(--dsw-alias-bg-base)}` 依赖该变量且无 fallback，
+  深色下 body 回退透明（白色），其余组件用的是 `--dsw-alias-bg-module-platform` /
+  `--dsw-alias-bg-layer-*`，故不受影响。
+  **修复**：三处主题块（`:root` 浅色、`:root[data-ds-theme="dark"]`、
+  `@media (prefers-color-scheme:dark)` 系统深色）补上分号。
+  修复后 `--dsw-alias-bg-base` 分别解析为 `#fff` / `#0f1115`。
+- **`smoke-test.mjs` 增加 6 项回归守卫**，防止上述两类缺陷复发：
+  - 相邻 CSS 自定义属性之间不得缺少分号（正则会扫描 `值--dsw-alias-xxx:` 形态）；
+  - `--dsw-alias-bg-base` 必须在 3 个主题块中均有声明，且 `body` 背景确实消费它；
+  - `cordis.patch.yml` 不得出现裸 `@` 开头的标量，包名必须带引号，且与 `package.json` 的 `name` 一致。
+  已做**反向验证**：把两处缺陷临时还原后，这 6 项守卫中有 4 项立即 FAIL，证明守卫真实有效。
+
+### 变更
+
+- 版本号 `1.3.0` → `1.3.1`（纯修复版，无 API / 配置结构变化，可直接升级）。
+- 升级提示：修复 `cordis.patch.yml` 后需**重新安装**才会生效
+  （`dsh plugin --profile web add @luchenglong/dsh-session-cleaner@1.3.1`）；
+  主题修复需**重启 DSH** 生效。
 ## [1.3.0] - 2026-11-15
 
 ### 修复

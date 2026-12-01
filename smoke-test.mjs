@@ -138,6 +138,24 @@ ok('v1.3.0 source has in-app overlay', libSource.includes('sc-trash-overlay'))
 ok('v1.3.0 source has data-row-key fallback', libSource.includes('data-row-key'))
 ok('v1.3.0 source has iframe trash url', libSource.includes('/session-cleaner#trash'))
 
+// --- v1.3.1 静态断言：issue #1 主题令牌分隔符 + issue #2 cordis.patch.yml 可解析 ---
+// #1: 相邻 CSS 自定义属性必须以分号分隔，否则后一条声明整条被浏览器丢弃。
+//     body 背景依赖 --dsw-alias-bg-base，漏分号会导致深色主题下整页背景恒为白色。
+const missingSemicolon = libSource.match(/(\d|#[0-9a-fA-F]{3,8})--dsw-alias-[a-z0-9-]+:/g) || []
+ok('v1.3.1 no missing semicolon between CSS custom props', missingSemicolon.length === 0, missingSemicolon.slice(0, 3).join(' | '))
+const bgBaseDecls = (libSource.match(/--dsw-alias-bg-base:var\(--dsw-static-neutral-bluish-/g) || []).length
+ok('v1.3.1 --dsw-alias-bg-base declared in all 3 theme blocks', bgBaseDecls === 3, `found ${bgBaseDecls}`)
+ok('v1.3.1 body background consumes --dsw-alias-bg-base', libSource.includes('body{background:var(--dsw-alias-bg-base)'))
+
+// #2: YAML 中 @ 是保留起始字符，裸写 name: @scope/pkg 会解析失败
+//     导致 `dsh plugin add` 报 "bad indentation of a mapping entry"。
+const patchYml = readFileSync(join(projectRoot, 'cordis.patch.yml'), 'utf8')
+const bareAtName = (patchYml.match(/^\s*name:\s*@[A-Za-z0-9-]+\//m) || []).length
+ok('v1.3.1 cordis.patch.yml has no bare @-prefixed scalar', bareAtName === 0, `${bareAtName} bare occurrence(s)`)
+ok('v1.3.1 cordis.patch.yml quotes the scoped package name', patchYml.includes('name: "@luchenglong/dsh-session-cleaner"'))
+const pkgName = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8')).name
+ok('v1.3.1 patch name matches package.json name', patchYml.includes(`name: "${pkgName}"`))
+
 rmSync(home, { recursive: true, force: true })
 console.log(fail === 0 ? '=== ALL PASS ===' : `=== ${fail} FAILURES ===`)
 process.exit(fail === 0 ? 0 : 1)

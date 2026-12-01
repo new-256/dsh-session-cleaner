@@ -160,8 +160,8 @@ dsh-home/
 - `lib/index.mjs`：单文件宿主插件（`export const name = 'session-cleaner'` + `apply(ctx, config)`）；
   无 client 半边（注入脚本由 `webserver/index-inject` 事件服务端下发）
 - `cordis.patch.yml`：bundle 补丁层（`package.json` 的 `dsh.bundle.patch` 声明）
-- `smoke-test.mjs`：逻辑冒烟测试（30 项断言，临时 dshHome 副本上运行，不触碰真实数据；
-  其中 5 项为 v1.3.0 注入脚本形态的源码静态断言）
+- `smoke-test.mjs`：逻辑冒烟测试（35 项断言，临时 dshHome 副本上运行，不触碰真实数据；
+  其中 5 项为 v1.3.0 注入脚本形态的源码静态断言，6 项为 v1.3.1 issue 回归守卫）
 - `辅助工具/check-injected-script.mjs`：提取 `lib/index.mjs` 模板字符串内注入的前端脚本并校验其 JS 语法
 
 ### 热更新（改代码不用重启 DSH）
@@ -174,6 +174,7 @@ DSH 的 ESM 模块缓存不会因文件内容变化而失效。手动放置部�
 ```bash
 node smoke-test.mjs     # 30 项断言：设置读写/安全校验/归档标记/回收站过滤/过期清理/移入/恢复/归档还原/彻底清除
                         # + v1.3.0 源码静态断言（无 window.open / 自建按钮 / 应用内遮罩 / data-row-key / #trash 地址）
+                        # + v1.3.1 issue 回归守卫（CSS 令牌分号 / bg-base 三主题块声明 / cordis.patch.yml 引号与包名一致性）
 node --check lib/index.mjs
 node --check smoke-test.mjs
 node 辅助工具/check-injected-script.mjs   # 校验模板字符串内注入脚本的 JS 语法
@@ -189,7 +190,7 @@ node 辅助工具/check-injected-script.mjs   # 校验模板字符串内注入�
 
 ## 版本 / Version
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前：**v1.3.0**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前：**v1.3.1**。
 
 ## License
 
